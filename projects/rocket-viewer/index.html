@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rocket 3D Viewer</title>
+  <meta name="description" content="Interactive 3D model of the rocket: explode it, cut it open, click any part for its details.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script>
+    // Apply the saved theme before first paint (same keys the portfolio site may use).
+    (function () {
+      var q = new URLSearchParams(location.search).get('theme'), t = q;
+      if (t !== 'light' && t !== 'dark') {
+        ['theme', 'site-theme', 'color-theme'].some(function (k) {
+          try { var v = localStorage.getItem(k); if (v === 'light' || v === 'dark') { t = v; return true; } } catch (e) {}
+          return false;
+        });
+      }
+      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+    })();
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <a class="back" id="backLink" href="../../#/projects/rocket" hidden>&larr; Project page</a>
+      <h1 id="title">Rocket</h1>
+      <p id="subtitle"></p>
+    </div>
+    <div class="top-actions">
+      <span class="mode-chip" id="modeChip" hidden>Editor mode</span>
+      <button class="icon-btn" id="themeBtn" type="button" title="Light / dark theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="viewport" id="viewport" aria-label="3D view of the rocket">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="overlay" id="overlay"></div>
+      <div class="hud" id="hud" aria-label="Rocket readout"></div>
+      <div class="chips" id="chips"></div>
+      <div class="legend" id="legend" hidden></div>
+      <div class="caption" id="caption" hidden></div>
+      <div class="tooltip" id="tooltip" hidden></div>
+      <div class="countdown" id="countdown" aria-live="assertive"></div>
+      <div class="flight-hud" id="flightHud" hidden>
+        <div class="fh-row">
+          <div><span>T+</span><b id="fhT">0.00</b><small>s</small></div>
+          <div><span>Altitude</span><b id="fhH">0</b><small>m</small></div>
+          <div><span>Velocity</span><b id="fhV">0</b><small>m/s</small></div>
+          <div><span>Accel</span><b id="fhA">0.0</b><small>g</small></div>
+          <div class="fh-phase"><span>Phase</span><b id="fhP">Pad</b></div>
+        </div>
+        <div class="fh-bar"><i id="fhBar"></i><em id="fhApo"></em></div>
+        <p class="fh-note" id="fhNote"></p>
+      </div>
+      <a class="fullscreen-link" id="fullLink" target="_top" hidden>Open full screen &#8599;</a>
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p id="loadingText">Loading the 3D viewer…</p>
+      </div>
+
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Viewer controls">
+        <button class="tb-btn launch" id="launchBtn" type="button" title="Launch preview (Space)">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5c3 3 4.2 7 4.2 11v3.5H7.8V13.5c0-4 1.2-8 4.2-11z"/><path d="M7.8 14.5 5 18.5h2.8M16.2 14.5 19 18.5h-2.8M10.5 19.5h3L12 22z"/></svg><span>Launch</span>
+        </button>
+        <span class="tb-sep"></span>
+        <div class="tb-group explode">
+          <label for="explode">Explode</label>
+          <input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode amount">
+        </div>
+        <button class="tb-btn" id="assembleBtn" type="button" title="Play the assembly sequence (A)">
+          <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Assemble</span>
+        </button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn toggle" id="labelsBtn" type="button" title="Part numbers: hover or click a part to see its name (L)" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><circle cx="16" cy="8" r="4.5"/><path d="M12.8 11.2 5 19"/></svg><span>Labels</span>
+        </button>
+        <button class="tb-btn toggle" id="cutBtn" type="button" title="Section view (C)" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg><span>Cutaway</span>
+        </button>
+        <button class="tb-btn toggle" id="xrayBtn" type="button" title="X-ray: see through every part (X)" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" class="dash"/></svg><span>X-ray</span>
+        </button>
+        <div class="tb-menu" id="layersMenu">
+          <button class="tb-btn" id="layersBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Show or hide overlays">
+            <svg viewBox="0 0 24 24"><path d="M12 3 21 8l-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><span>Layers</span>
+          </button>
+          <div class="menu-pop" id="layersPop" role="menu" hidden>
+            <button class="pop-item toggle" id="markersBtn" type="button" role="menuitemcheckbox" aria-pressed="true"><i></i>CG / CP markers<kbd>M</kbd></button>
+            <button class="pop-item toggle" id="rulerBtn" type="button" role="menuitemcheckbox" aria-pressed="true"><i></i>Station ruler<kbd>R</kbd></button>
+            <button class="pop-item toggle" id="gridBtn" type="button" role="menuitemcheckbox" aria-pressed="true"><i></i>Range grid<kbd>G</kbd></button>
+            <button class="pop-item toggle" id="spinBtn" type="button" role="menuitemcheckbox" aria-pressed="true"><i></i>Turntable when idle<kbd>T</kbd></button>
+          </div>
+        </div>
+        <span class="tb-sep"></span>
+        <div class="tb-group">
+          <label for="colourMode">Colour</label>
+          <select id="colourMode"></select>
+        </div>
+        <div class="tb-group">
+          <label for="viewSelect">View</label>
+          <select id="viewSelect">
+            <option value="iso">3D</option>
+            <option value="side">Side</option>
+            <option value="top">Top</option>
+            <option value="nose">Nose on</option>
+            <option value="tail">Tail on</option>
+          </select>
+        </div>
+        <button class="tb-btn icon" id="fitBtn" type="button" title="Fit to view (F)" aria-label="Fit to view">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="tb-btn icon" id="shotBtn" type="button" title="Save a screenshot" aria-label="Save a screenshot">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button class="tb-btn icon" id="panelBtn" type="button" title="Show / hide the side panel" aria-label="Toggle side panel">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Rocket details">
+      <nav class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-tab="parts" aria-selected="true">Parts</button>
+        <button role="tab" data-tab="details" aria-selected="false">Details</button>
+        <button role="tab" data-tab="rocket" aria-selected="false">Rocket</button>
+        <button role="tab" data-tab="editor" aria-selected="false" hidden id="editorTab">Editor</button>
+      </nav>
+      <div class="pane" data-pane="parts" id="paneParts"></div>
+      <div class="pane" data-pane="details" id="paneDetails" hidden></div>
+      <div class="pane" data-pane="rocket" id="paneRocket" hidden></div>
+      <div class="pane" data-pane="editor" id="paneEditor" hidden></div>
+    </aside>
+  </main>
+
+  <div class="dropzone" id="dropzone" hidden>
+    <div class="dz-inner">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+      <p>Drop CAD files to add them</p>
+      <small>STEP · STL · OBJ · GLB · 3MF · IGES · FBX</small>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+<noscript><p class="noscript">This 3D viewer needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

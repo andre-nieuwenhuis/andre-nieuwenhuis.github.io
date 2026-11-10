@@ -1,0 +1,210 @@
+{
+  "rocket": {
+    "title": "G-motor rocket to 500 m",
+    "subtitle": "Passively stable · single 29 mm G motor · 500 m target",
+    "layout": "stack",
+    "project_url": "../../#/projects/rocket"
+  },
+  "stability": {
+    "cp_mm": 630,
+    "source": "Placeholder estimate, to be replaced with OpenRocket"
+  },
+  "models": [
+    {
+      "placeholder": "forward",
+      "software": "Fusion 360",
+      "section": "Forward section"
+    },
+    {
+      "placeholder": "recovery",
+      "software": "Purchased",
+      "section": "Recovery bay",
+      "gap_mm": -133.6
+    },
+    {
+      "placeholder": "aft",
+      "software": "SolidWorks",
+      "section": "Aft section"
+    }
+  ],
+  "parts": [
+    {
+      "match": "Nose cone",
+      "model": "placeholder:forward",
+      "material": "PETG (3D printed)",
+      "mass_g": 85,
+      "description": "Tangent ogive nose cone, printed as a hollow shell with a shoulder that locates in the avionics bay. A removable ballast pocket lets the CG be trimmed."
+    },
+    {
+      "match": "Avionics bay",
+      "model": "placeholder:forward",
+      "material": "PETG (3D printed)",
+      "mass_g": 60,
+      "description": "Sealed bay for the flight data logger. The exposed band carries the static vent holes; the spigot is the friction-fit separation joint with the recovery tube."
+    },
+    {
+      "match": "Av-bay bulkhead*",
+      "model": "placeholder:forward",
+      "material": "PETG (3D printed)",
+      "mass_g": 8,
+      "description": "Sealed bulkheads keep ejection gas away from the electronics and the barometer."
+    },
+    {
+      "match": "Electronics sled",
+      "model": "placeholder:forward",
+      "material": "PETG (3D printed)",
+      "mass_g": 15,
+      "description": "Removable sled holding the logger; slides out at the field for data download and battery changes."
+    },
+    {
+      "match": "Flight computer*",
+      "model": "placeholder:forward",
+      "label": "Flight data logger",
+      "material": "PCB (FR-4)",
+      "mass_g": 7,
+      "description": "Arduino Nano-size board running the data-logging firmware: fixed-rate logging, launch/apogee/landing detection and an altitude beep-out after landing."
+    },
+    {
+      "match": "Barometer",
+      "model": "placeholder:forward",
+      "material": "PCB (FR-4)",
+      "mass_g": 2,
+      "description": "Pressure sensor used for altitude. It reads the static pressure through the vent holes."
+    },
+    {
+      "match": "IMU",
+      "model": "placeholder:forward",
+      "material": "PCB (FR-4)",
+      "mass_g": 2,
+      "description": "Accelerometer (±16 g) and gyroscope, axes aligned with the rocket."
+    },
+    {
+      "match": "Battery",
+      "model": "placeholder:forward",
+      "material": "LiPo battery",
+      "mass_g": 30,
+      "description": "Sized for over an hour armed on the pad, strapped down for 15–20 g."
+    },
+    {
+      "match": "Arming switch",
+      "model": "placeholder:forward",
+      "material": "Nylon (black)",
+      "mass_g": 5,
+      "description": "External switch so the logger can be armed on the pad without opening the bay."
+    },
+    {
+      "match": "Recovery eyebolt",
+      "model": "placeholder:forward",
+      "material": "Stainless steel",
+      "mass_g": 12,
+      "description": "Forward shock cord anchor through the aft bulkhead."
+    },
+    {
+      "match": "Recovery body tube",
+      "model": "placeholder:recovery",
+      "material": "Kraft phenolic tube",
+      "mass_g": 75,
+      "description": "Upper body tube housing the parachute, shock cord and protector."
+    },
+    {
+      "match": "Shock cord",
+      "model": "placeholder:recovery",
+      "material": "Kevlar",
+      "mass_g": 25,
+      "description": "Links the nose/av-bay to the aft section after ejection."
+    },
+    {
+      "match": "Parachute*",
+      "model": "placeholder:recovery",
+      "label": "Parachute",
+      "material": "Ripstop nylon",
+      "mass_g": 45,
+      "description": "Size to be set with the MATLAB simulator (target landing speed 6 m/s or less)."
+    },
+    {
+      "match": "Nomex*",
+      "model": "placeholder:recovery",
+      "label": "Chute protector",
+      "material": "Nomex",
+      "mass_g": 12,
+      "description": "Shields the parachute from the hot ejection charge gases."
+    },
+    {
+      "match": "Body tube (aft)",
+      "model": "placeholder:aft",
+      "label": "Aft body tube",
+      "material": "Kraft phenolic tube",
+      "mass_g": 65,
+      "description": "Lower body tube with through-the-wall fin slots and rail button holes."
+    },
+    {
+      "match": "Motor tube",
+      "model": "placeholder:aft",
+      "material": "Kraft phenolic tube",
+      "mass_g": 25,
+      "description": "29 mm motor mount tube; carries thrust into the airframe."
+    },
+    {
+      "match": "*centring ring",
+      "model": "placeholder:aft",
+      "label": "Centring ring",
+      "material": "Birch plywood 3 mm",
+      "mass_g": 6,
+      "description": "Centres the motor tube in the body tube. The fin tabs are bonded between the two rings."
+    },
+    {
+      "match": "Thrust ring",
+      "model": "placeholder:aft",
+      "material": "Kraft phenolic tube",
+      "mass_g": 3,
+      "description": "The motor pushes on this ring, so thrust goes into the motor tube rather than the motor sliding forward."
+    },
+    {
+      "match": "Motor (29 mm dummy)",
+      "model": "placeholder:aft",
+      "label": "Motor (not chosen yet)",
+      "material": "Motor casing",
+      "mass_g": 124,
+      "description": "The motor has not been chosen yet. A 29 mm G-class dummy is shown for sizing, and its mass is an estimate."
+    },
+    {
+      "match": "Motor retainer",
+      "model": "placeholder:aft",
+      "material": "Aluminium 6061",
+      "mass_g": 18,
+      "description": "Screw-on retainer so the ejection charge pushes the parachute out, not the motor."
+    },
+    {
+      "match": "Fin",
+      "model": "placeholder:aft",
+      "material": "Birch plywood 3 mm",
+      "mass_g": 14,
+      "description": "Through-the-wall fins, to be sized for a 1–2 caliber stability margin."
+    },
+    {
+      "match": "Rail button",
+      "model": "placeholder:aft",
+      "material": "Delrin",
+      "mass_g": 2,
+      "description": "Guides the rocket along the launch rail until it is fast enough to be stable."
+    },
+    {
+      "match": "Shock cord anchor",
+      "model": "placeholder:aft",
+      "material": "Stainless steel",
+      "mass_g": 6,
+      "description": "Aft shock cord attachment on the forward centring ring."
+    }
+  ],
+  "extra_masses": [],
+  "viewer": {
+    "colour_mode": "material",
+    "label_style": "minimal",
+    "explode_gap": 0.06,
+    "start_exploded": false,
+    "labels": true,
+    "ruler": true,
+    "markers": true,
+    "grid": true
+  }
+}
