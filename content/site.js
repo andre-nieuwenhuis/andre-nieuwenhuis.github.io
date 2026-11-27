@@ -36,28 +36,6 @@ window.SITE = {
     poster: "assets/video/hero-rocket-poster.jpg",
   },
 
-  /* ---------- Home page: scroll story (right under the top section) ----------
-     As visitors scroll, the rocket comes apart frame by frame and the
-     chapters below swap in one after another.
-     frames:     folder of numbered images 001.webp, 002.webp … (one per frame).
-                 "framesSmall" is the lighter set used on phones.
-     frameCount: how many images are in each folder.
-     chapters:   add, remove or reorder freely; the scroll length adjusts.
-     Set story: null to remove the section. */
-  story: {
-    eyebrow: "Inside the rocket",
-    title: "Taking the rocket apart, one part at a time.",
-    frames: "assets/img/exploded/1280/",
-    framesSmall: "assets/img/exploded/720/",
-    frameCount: 168,
-    chapters: [
-      { title: "It starts as one airframe.", text: "From the outside a rocket is a single tube. Mine is designed in two halves: the aft section in SolidWorks and the forward section in Fusion 360." },
-      { title: "Then the shell opens up.", text: "Inside sit the parts that make it fly: the motor mount and fins at the back, the avionics bay in the middle, the parachute and nose cone up front." },
-      { title: "Every part is a project.", text: "Each project on this site builds one of these parts, from the MATLAB simulator that predicts the flight to the Arduino logger that records it." },
-      { title: "Together they fly to 500 m.", text: "Laid out, every piece has a job. Assembled, they make a G-motor rocket aiming for 500 m and a slow landing under a single parachute." },
-    ],
-  },
-
   /* ---------- Home page: flight profile section ----------
      The graph and readout numbers themselves come from the current year's
      "home" block (content/years/foundation.js). This is the line above them. */

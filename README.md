@@ -25,7 +25,6 @@ The site is organised by **university year**: Foundation year, then Years 1 to 4
 | Your name, email, LinkedIn, GitHub, CV link | `content/site.js` (top) |
 | Home page intro text and tags | `content/site.js` → `hero` |
 | Home page background video | `content/site.js` → `hero.video`, `hero.videoSmall`, `hero.poster` (files in `assets/video/`) |
-| Home page scroll story (the rocket coming apart) and its chapters | `content/site.js` → `story` (frames in `assets/img/exploded/`) |
 | Heading and line above the flight-profile graph | `content/site.js` → `profile` |
 | Home page flight-profile graph (and any extra readout numbers) | The current year's file → `home` (Foundation: `content/years/foundation.js`) |
 | Intros for the Years and Projects pages | `content/site.js` → `yearsIntro`, `projectsIntro` |
@@ -197,18 +196,6 @@ They belong to the current year: edit `home` in that year's file (see A2, "Home 
 
 The video is faded out at its edges so it melts into the page; the strength of that fade is the `mask-image` on `.vhero-media` in `assets/css/site.css`.
 
-### Change the scroll story
-- **Text:** edit `story.eyebrow`, `story.title` and the `story.chapters` list in `content/site.js`. Add or remove chapters freely; the scroll length adjusts by itself.
-- **Animation:** the story plays a numbered image sequence (`001.webp`, `002.webp`, …) as you scroll. To use a different clip, export its frames into a new folder (one 1280 px set and one 720 px set for phones), then set `story.frames`, `story.framesSmall` and `story.frameCount`. With ffmpeg:
-
-  ```
-  ffmpeg -t 7 -i clip.mp4 -vf scale=1280:-2 -c:v libwebp -quality 72 assets/img/exploded/1280/%03d.webp
-  ffmpeg -t 7 -i clip.mp4 -vf scale=720:-2  -c:v libwebp -quality 70 assets/img/exploded/720/%03d.webp
-  ```
-- **Remove it:** set `story: null`.
-
-Visitors whose system asks for reduced motion get the last frame and all chapters listed instead.
-
 ## A4. Find everything still to fill in
 Open the site with **`?todo`** on the end of the address, e.g. `http://localhost:8000/?todo`.
 
@@ -370,7 +357,6 @@ content/years/year-1.js … year-4.js ← one file per later year (template at t
 assets/css/site.css        All styling; colour and font tokens at the top
 assets/js/site.js          Site engine: pages, transitions, search, menu (no need to edit)
 assets/img/                Images, one folder per project, plus favicon.svg
-assets/img/exploded/       Frames of the home page scroll story (1280 px and 720 px sets)
 assets/video/              Home page background video, phone version and poster
 assets/cv.pdf              Your CV (replace with the same name)
 404.html                   "Page not found" page for wrong addresses
