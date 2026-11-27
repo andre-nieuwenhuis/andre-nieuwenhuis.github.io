@@ -185,8 +185,16 @@
     var cy = CURRENT;
     var featured = cy ? (cy.projects.filter(function (p) { return p.featured; })[0] || cy.projects[0]) : null;
 
-    return '<section class="hero"><div class="wrap hero-grid' + (home.graph ? "" : " no-art") + '">' +
-        '<div class="hero-copy">' +
+    var n = 0;
+    function num() { n++; return pad(n); }
+    var pf = S.profile || {};
+    var st = S.story && S.story.chapters && S.story.chapters.length && S.story.frameCount ? S.story : null;
+
+    return '<section class="hero vhero night">' +
+        (h.video ? '<div class="vhero-media" aria-hidden="true"><video class="vhero-video" muted loop playsinline autoplay preload="auto"' + (h.poster ? ' poster="' + esc(h.poster) + '"' : "") + ">" +
+          (h.videoSmall ? '<source src="' + esc(h.videoSmall) + '" type="video/mp4" media="(max-width: 760px)">' : "") +
+          '<source src="' + esc(h.video) + '" type="video/mp4"></video><div class="vhero-scrim"></div></div>' : "") +
+        '<div class="wrap vhero-copy">' +
           '<p class="eyebrow mono" data-reveal>' + esc(h.eyebrow || "") + "</p>" +
           '<h1 data-reveal style="--d:1">' + rich(h.headline) + "</h1>" +
           '<p class="lede" data-reveal style="--d:2">' + rich(h.lede) + "</p>" +
@@ -197,28 +205,55 @@
           "</div>" +
           '<ul class="tags" data-reveal style="--d:4">' + (h.tags || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
         "</div>" +
-        (home.graph ? '<div class="hero-art" data-reveal style="--d:2">' + trajectorySVG(home.graph) + "</div>" : "") +
-      "</div>" +
-      '<div class="wrap"><dl class="readout" data-reveal style="--d:5">' + stats.map(function (s) {
-        return "<div><dt>" + esc(s.label) + "</dt><dd>" + esc(s.value) + (s.sub ? "<small>" + esc(s.sub) + "</small>" : "") + "</dd></div>";
-      }).join("") + "</dl></div></section>" +
+        (st ? '<button class="scroll-cue mono" type="button" data-scroll-to="story" data-reveal style="--d:6"><span>Scroll</span><i aria-hidden="true"></i></button>' : "") +
+      "</section>" +
+
+      (st ? storyBlock(st, num()) : "") +
+
+      '<section class="block profile"><div class="wrap">' +
+        sectionHead(num(), pf.title || "Flight profile", rich(pf.intro || "")) +
+        '<div class="profile-grid' + (home.graph ? "" : " no-art") + '">' +
+        (home.graph ? '<div class="hero-art" data-reveal>' + trajectorySVG(home.graph) + "</div>" : "") +
+        '<dl class="readout" data-reveal style="--d:1">' + stats.map(function (s) {
+          return "<div><dt>" + esc(s.label) + "</dt><dd>" + esc(s.value) + (s.sub ? "<small>" + esc(s.sub) + "</small>" : "") + "</dd></div>";
+        }).join("") + "</dl></div></div></section>" +
 
       (Y.length > 1 ? '<section class="block"><div class="wrap">' +
-        sectionHead("01", "The journey", rich(S.yearsIntro)) + journey({ active: cy }) +
+        sectionHead(num(), "The journey", rich(S.yearsIntro)) + journey({ active: cy }) +
       "</div></section>" : "") +
 
       (cy ? '<section class="block"><div class="wrap">' +
         '<p class="eyebrow mono now-eyebrow" data-reveal>Now · ' + esc(cy.label) + " · " + esc(cy.dates || "") + "</p>" +
-        (planBlock(cy, "02") || sectionHead("02", cy.label, rich(cy.intro))) +
+        (function (k) { return planBlock(cy, k) || sectionHead(k, cy.label, rich(cy.intro)); })(num()) +
       "</div></section>" : "") +
 
       (featured ? '<section class="block"><div class="wrap">' +
-        sectionHead("03", "Featured project", "") + card(featured, { big: true }) +
+        sectionHead(num(), "Featured project", "") + card(featured, { big: true }) +
         '<div class="center row-btns"><a class="btn" href="' + href("years/" + cy.id) + '">' + esc(cy.label) + " " + arrow() + '</a><a class="btn" href="#/projects">All ' + plural(P.length, "project", "projects") + " " + arrow() + "</a></div>" +
       "</div></section>" : "") +
 
-      '<section class="block"><div class="wrap">' + sectionHead("04", "Get in touch", rich((S.about || {}).contactText)) +
+      '<section class="block"><div class="wrap">' + sectionHead(num(), "Get in touch", rich((S.about || {}).contactText)) +
         contactPanel() + "</div></section>";
+  }
+
+  /* The scroll story: a tall section whose inner stage sticks to the screen
+     while the rocket frames and chapters advance with the scroll. */
+  function storyBlock(st, k) {
+    var ch = st.chapters;
+    return '<section class="story night" id="story" style="--chapters:' + ch.length + '" aria-label="' + esc(st.eyebrow || "Scroll story") + '">' +
+      '<div class="story-stage">' +
+        '<div class="wrap story-head">' +
+          '<p class="eyebrow mono"><span class="sec-num">' + k + "</span>" + esc(st.eyebrow || "") + "</p>" +
+          '<h2 class="story-title">' + rich(st.title || "") + "</h2>" +
+          '<div class="story-chapters">' + ch.map(function (c, i) {
+            return '<article class="chapter' + (i === 0 ? " on" : "") + '" data-chapter="' + i + '">' +
+              '<p class="chapter-n mono">' + pad(i + 1) + " / " + pad(ch.length) + "</p>" +
+              "<h3>" + rich(c.title) + "</h3><p>" + rich(c.text) + "</p></article>";
+          }).join("") + "</div>" +
+        "</div>" +
+        '<div class="story-visual"><canvas class="story-canvas" role="img" aria-label="The rocket separating into its parts"></canvas></div>' +
+        '<ol class="story-ticks" aria-hidden="true">' + ch.map(function (c, i) { return '<li' + (i === 0 ? ' class="on"' : "") + "></li>"; }).join("") + "</ol>" +
+      "</div></section>";
   }
 
   function sectionHead(num, title, intro) {
@@ -630,7 +665,8 @@
       for (var k = 0; k < els.length; k++) revealObserver.observe(els[k]);
     }
 
-    if (r.name === "home") flyCraft();
+    if (storyCleanup) { storyCleanup(); storyCleanup = null; }
+    if (r.name === "home") { storyCleanup = bindStory(); bindHeroVideo(); whenVisible(main.querySelector(".profile .hero-art"), flyCraft); }
     if (r.name === "projects") bindFilters();
     if (r.name === "year" || r.name === "years") { var a = main.querySelector('.year-switch [aria-current]'); if (a && a.scrollIntoView) a.scrollIntoView({ block: "nearest", inline: "center" }); }
     if (r.name === "project") bindRail();
@@ -638,6 +674,143 @@
     bindZoom();
     syncFrames();
     if (TODO) markTodo();
+  }
+
+  /* ------------------------------------------------------------ home: video hero + scroll story */
+  var storyCleanup = null;
+
+  function whenVisible(el, fn) {
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); fn(); }
+    }, { threshold: 0.25 });
+    io.observe(el);
+  }
+
+  function bindHeroVideo() {
+    var v = main.querySelector(".vhero-video");
+    if (!v) return;
+    var hero = v.closest(".vhero");
+    function ready() { hero.classList.add("video-on"); }
+    if (v.readyState >= 2) ready(); else v.addEventListener("loadeddata", ready, { once: true });
+    if (reduceMotion) { v.removeAttribute("autoplay"); v.pause(); return; }
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(function () {});
+    // pause the video while it is off screen, to save battery
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (e) {
+        if (!v.isConnected) return;
+        if (e[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause();
+      }).observe(hero);
+    }
+  }
+
+  function bindStory() {
+    var cue = main.querySelector("[data-scroll-to]");
+    if (cue) cue.addEventListener("click", function () {
+      var t = document.getElementById(cue.getAttribute("data-scroll-to"));
+      if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+
+    var sec = main.querySelector(".story");
+    var st = S.story;
+    if (!sec || !st) return null;
+    var canvas = sec.querySelector(".story-canvas"), ctx = canvas.getContext("2d");
+    var chapters = sec.querySelectorAll(".chapter"), ticks = sec.querySelectorAll(".story-ticks li");
+    var N = +st.frameCount || 0;
+    var small = Math.min(window.innerWidth, 1400) * Math.min(window.devicePixelRatio || 1, 2) < 1000;
+    var base = (small && st.framesSmall) || st.frames;
+    var frames = new Array(N), loaded = new Array(N), started = false, alive = true;
+    var want = reduceMotion ? N - 1 : 0, drawn = -1, chap = 0, raf = 0;
+    // the source frames have empty space above and below the rocket: crop it
+    var CROP_TOP = 0.1, CROP_BOTTOM = 0.06;
+
+    function src(i) { var k = String(i + 1); while (k.length < 3) k = "0" + k; return base + k + ".webp"; }
+    function load(i) {
+      if (frames[i]) return;
+      var img = new Image();
+      img.decoding = "async";
+      img.onload = function () { loaded[i] = true; if (alive) schedule(); };
+      img.src = src(i);
+      frames[i] = img;
+    }
+    function startLoading() {
+      if (started) return; started = true;
+      load(want); load(0); load(N - 1);
+      // coarse pass first (every 8th frame), then fill in, so scrubbing works early
+      [8, 4, 2, 1].forEach(function (step, pass) {
+        setTimeout(function () { if (!alive) return; for (var i = 0; i < N; i += step) load(i); }, pass * 250);
+      });
+    }
+    function nearest(i) {
+      for (var d = 0; d < N; d++) {
+        if (i - d >= 0 && loaded[i - d]) return i - d;
+        if (i + d < N && loaded[i + d]) return i + d;
+      }
+      return -1;
+    }
+    var ASPECT = 16 / 9 / (1 - CROP_TOP - CROP_BOTTOM);   // width / height of the cropped frame
+    var box = canvas.parentNode;
+    // the canvas is sized to the picture itself, so the fade lands on the picture's own edges
+    function size() {
+      var r = box.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.min(r.width, r.height * ASPECT), h = w / ASPECT;
+      canvas.style.width = w + "px"; canvas.style.height = h + "px";
+      var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; drawn = -1; }
+    }
+    function draw() {
+      raf = 0;
+      if (!alive) return;
+      var i = nearest(want);
+      if (i >= 0 && i !== drawn) {
+        var img = frames[i], iw = img.naturalWidth, ih = img.naturalHeight;
+        var sy = ih * CROP_TOP, sh = ih * (1 - CROP_TOP - CROP_BOTTOM);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, sy, iw, sh, 0, 0, canvas.width, canvas.height);
+        drawn = i;
+      }
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
+    function setChapter(c) {
+      if (c === chap) return;
+      chap = c;
+      for (var k = 0; k < chapters.length; k++) {
+        chapters[k].classList.toggle("on", k === c);
+        chapters[k].classList.toggle("past", k < c);
+        if (ticks[k]) ticks[k].classList.toggle("on", k <= c);
+      }
+    }
+    function onScroll() {
+      if (reduceMotion) return;
+      var r = sec.getBoundingClientRect(), run = sec.offsetHeight - window.innerHeight;
+      if (r.top < window.innerHeight * 2.5) startLoading();
+      var p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+      // the parts finish separating at 85% of the way through, then hold
+      want = Math.min(N - 1, Math.round(Math.min(1, p / 0.85) * (N - 1)));
+      setChapter(Math.min(chapters.length - 1, Math.floor(p * chapters.length)));
+      schedule();
+    }
+    function onResize() { size(); schedule(); onScroll(); }
+
+    if (reduceMotion) sec.classList.add("still");
+    size();
+    if (reduceMotion) { startLoading(); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    onScroll();
+    if (!started && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); startLoading(); } }, { rootMargin: "100% 0px" });
+      io.observe(sec);
+    } else startLoading();
+
+    return function () {
+      alive = false;
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }
 
   function bindFilters() {

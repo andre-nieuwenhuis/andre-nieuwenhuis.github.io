@@ -28,6 +28,43 @@ window.SITE = {
     lede: "I'm Andre, an engineering student at the University of Sheffield aiming for a career in aerospace. I'm working towards a small G-motor rocket that flies to 500 m. Each of my projects below builds one part of it.",
     tags: ["MATLAB", "Simulink", "Python", "Arduino / C++", "SolidWorks", "Fusion 360", "3D printing"],
 
+    /* Background video behind the top section. It plays muted on a loop and
+       fades out at its edges into the page. "videoSmall" is used on phones.
+       Set video: "" to switch the background off. */
+    video: "assets/video/hero-rocket.mp4",
+    videoSmall: "assets/video/hero-rocket-960.mp4",
+    poster: "assets/video/hero-rocket-poster.jpg",
+  },
+
+  /* ---------- Home page: scroll story (right under the top section) ----------
+     As visitors scroll, the rocket comes apart frame by frame and the
+     chapters below swap in one after another.
+     frames:     folder of numbered images 001.webp, 002.webp … (one per frame).
+                 "framesSmall" is the lighter set used on phones.
+     frameCount: how many images are in each folder.
+     chapters:   add, remove or reorder freely; the scroll length adjusts.
+     Set story: null to remove the section. */
+  story: {
+    eyebrow: "Inside the rocket",
+    title: "Taking the rocket apart, one part at a time.",
+    frames: "assets/img/exploded/1280/",
+    framesSmall: "assets/img/exploded/720/",
+    frameCount: 168,
+    chapters: [
+      { title: "It starts as one airframe.", text: "From the outside a rocket is a single tube. Mine is designed in two halves: the aft section in SolidWorks and the forward section in Fusion 360." },
+      { title: "Then the shell opens up.", text: "Inside sit the parts that make it fly: the motor mount and fins at the back, the avionics bay in the middle, the parachute and nose cone up front." },
+      { title: "Every part is a project.", text: "Each project on this site builds one of these parts, from the MATLAB simulator that predicts the flight to the Arduino logger that records it." },
+      { title: "Together they fly to 500 m.", text: "Laid out, every piece has a job. Assembled, they make a G-motor rocket aiming for 500 m and a slow landing under a single parachute." },
+    ],
+  },
+
+  /* ---------- Home page: flight profile section ----------
+     The graph and readout numbers themselves come from the current year's
+     "home" block (content/years/foundation.js). This is the line above them. */
+  profile: {
+    title: "Flight profile",
+    intro: "The flight I'm designing for: a G-motor climb to 500 m, then down under a single parachute.",
+
     /* The readout numbers (e.g. Target apogee) and the flight-profile graph
        belong to a year: see "home" in content/years/foundation.js. They show
        only while that year is the featured (current) one. */
