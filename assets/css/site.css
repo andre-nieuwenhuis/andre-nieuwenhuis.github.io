@@ -206,15 +206,19 @@ main:focus { outline: none; }
     rgba(0,0,0,.97) calc(100% - 468px), rgba(0,0,0,.9) calc(100% - 416px), rgba(0,0,0,.8) calc(100% - 364px), rgba(0,0,0,.67) calc(100% - 312px), rgba(0,0,0,.53) calc(100% - 260px),
     rgba(0,0,0,.39) calc(100% - 208px), rgba(0,0,0,.26) calc(100% - 156px), rgba(0,0,0,.14) calc(100% - 104px), rgba(0,0,0,.05) calc(100% - 52px), rgba(0,0,0,0) 100%); }
 .vhero-media { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 46%, #000 36%, rgba(0,0,0,.6) 62%, rgba(0,0,0,.2) 84%, transparent 100%);
-          mask-image: radial-gradient(ellipse 74% 72% at 50% 46%, #000 36%, rgba(0,0,0,.6) 62%, rgba(0,0,0,.2) 84%, transparent 100%); }
+  /* two masks multiplied: an oval fade, and a top/bottom fade that reaches zero
+     before the hero's edges, so no part of the video stops at a hard line */
+  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 46%, #000 36%, rgba(0,0,0,.6) 62%, rgba(0,0,0,.2) 84%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 58%, transparent 96%);
+  -webkit-mask-composite: source-in;
+          mask-image: radial-gradient(ellipse 74% 72% at 50% 46%, #000 36%, rgba(0,0,0,.6) 62%, rgba(0,0,0,.2) 84%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 58%, transparent 96%);
+          mask-composite: intersect; }
 .vhero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%;
   opacity: 0; transform: scale(1.05); transition: opacity 1.6s var(--ease), transform 2.6s var(--ease); }
 .video-on .vhero-video { opacity: 0.9; transform: none; }
 /* a soft darkening behind the words so they read over the bright sun and Earth */
 .vhero-scrim { position: absolute; inset: 0;
   background: radial-gradient(ellipse 46% 42% at 50% 50%, rgba(11, 12, 14, .6), transparent 100%),
-              linear-gradient(to bottom, rgba(11, 12, 14, .3), transparent 30%, transparent 65%, rgba(11, 12, 14, .9)); }
+              linear-gradient(to bottom, rgba(11, 12, 14, .3), transparent 30%); }
 .vhero-copy { display: flex; flex-direction: column; align-items: center; }
 .vhero .eyebrow { color: var(--text-2); padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(11, 12, 14, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13.5px; margin-bottom: 26px; }
 .vhero h1 { max-width: 15ch; font-size: clamp(42px, 6.4vw, 84px); text-shadow: 0 2px 30px rgba(0, 0, 0, .4); }
@@ -580,7 +584,7 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 640px) {
   .vhero .hero-links { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; }
   .vhero .hero-links .btn { justify-content: center; }
-  .vhero-media { -webkit-mask-image: radial-gradient(ellipse 120% 72% at 50% 46%, #000 40%, rgba(0,0,0,.4) 75%, transparent 100%); mask-image: radial-gradient(ellipse 120% 72% at 50% 46%, #000 40%, rgba(0,0,0,.4) 75%, transparent 100%); }
+  .vhero-media { -webkit-mask-image: radial-gradient(ellipse 120% 72% at 50% 46%, #000 40%, rgba(0,0,0,.4) 75%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 62%, transparent 96%); mask-image: radial-gradient(ellipse 120% 72% at 50% 46%, #000 40%, rgba(0,0,0,.4) 75%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 62%, transparent 96%); }
   .grid, .grid.three { grid-template-columns: minmax(0, 1fr); }
   .cv-btn { display: none; }
   .profile-grid { padding: 20px; }
