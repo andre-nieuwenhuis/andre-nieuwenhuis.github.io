@@ -189,10 +189,19 @@
     function num() { n++; return pad(n); }
     var pf = S.profile || {};
 
-    return '<section class="hero vhero night">' +
-        (h.video ? '<div class="vhero-media" aria-hidden="true"><video class="vhero-video" muted loop playsinline autoplay preload="auto"' + (h.poster ? ' poster="' + esc(h.poster) + '"' : "") + ">" +
-          (h.videoSmall ? '<source src="' + esc(h.videoSmall) + '" type="video/mp4" media="(max-width: 760px)">' : "") +
-          '<source src="' + esc(h.video) + '" type="video/mp4"></video><div class="vhero-scrim"></div></div>' : "") +
+    function heroVideo(mode, src, small, poster) {
+      // only the video for the current theme loads straight away; the other waits (see bindHeroVideo)
+      var on = mode === "both" || mode === root.getAttribute("data-theme");
+      return '<video class="vhero-video" data-mode="' + mode + '" muted loop playsinline preload="' + (on ? "auto" : "none") + '"' + (poster ? ' poster="' + esc(poster) + '"' : "") + ">" +
+        (small ? '<source src="' + esc(small) + '" type="video/mp4" media="(max-width: 760px)">' : "") +
+        '<source src="' + esc(src) + '" type="video/mp4"></video>';
+    }
+
+    return '<section class="hero vhero night' + (h.videoLight ? " has-light" : "") + '">' +
+        (h.video ? '<div class="vhero-media" aria-hidden="true">' +
+          (h.videoLight ? heroVideo("dark", h.video, h.videoSmall, h.poster) + heroVideo("light", h.videoLight, h.videoLightSmall, h.posterLight)
+                        : heroVideo("both", h.video, h.videoSmall, h.poster)) +
+          '<div class="vhero-scrim"></div></div>' : "") +
         '<div class="wrap vhero-copy">' +
           '<p class="eyebrow mono" data-reveal>' + esc(h.eyebrow || "") + "</p>" +
           '<h1 data-reveal style="--d:1">' + rich(h.headline) + "</h1>" +
@@ -662,20 +671,43 @@
     io.observe(el);
   }
 
+  /* Two hero videos, one per theme. Only the one for the current theme plays;
+     the other is fetched once the first is ready, so a theme switch can show it
+     at once (the theme's circular wipe then reveals it). */
+  var heroSeen = true;
+  function heroVideos() { return main.querySelectorAll(".vhero-video"); }
+  function isActive(v) { var m = v.getAttribute("data-mode"); return m === "both" || m === root.getAttribute("data-theme"); }
+  function play(v) { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); }
+  function syncHeroVideo() {
+    Array.prototype.forEach.call(heroVideos(), function (v) {
+      var on = isActive(v);
+      v.classList.toggle("active", on);
+      if (on) {
+        if (v.preload !== "auto") { v.preload = "auto"; v.load(); }
+        if (!reduceMotion && heroSeen) play(v); else v.pause();
+      } else v.pause();
+    });
+  }
   function bindHeroVideo() {
-    var v = main.querySelector(".vhero-video");
-    if (!v) return;
-    var hero = v.closest(".vhero");
-    function ready() { hero.classList.add("video-on"); }
-    if (v.readyState >= 2) ready(); else v.addEventListener("loadeddata", ready, { once: true });
-    if (reduceMotion) { v.removeAttribute("autoplay"); v.pause(); return; }
-    var p = v.play && v.play();
-    if (p && p.catch) p.catch(function () {});
-    // pause the video while it is off screen, to save battery
+    var vids = heroVideos();
+    if (!vids.length) return;
+    var hero = vids[0].closest(".vhero");
+    heroSeen = true;
+    Array.prototype.forEach.call(vids, function (v) {
+      function ready() {
+        v.classList.add("ready");
+        // once the visible video is ready, fetch the other one quietly
+        if (isActive(v)) Array.prototype.forEach.call(vids, function (o) { if (o !== v && o.preload !== "auto") { o.preload = "auto"; o.load(); } });
+      }
+      if (v.readyState >= 2) ready(); else v.addEventListener("loadeddata", ready);
+    });
+    syncHeroVideo();
+    // pause while the hero is off screen, to save battery
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (e) {
-        if (!v.isConnected) return;
-        if (e[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause();
+        if (!hero.isConnected) return;
+        heroSeen = e[0].isIntersecting;
+        syncHeroVideo();
       }).observe(hero);
     }
   }
@@ -796,6 +828,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "dark" ? "#0b0c0e" : "#f7f6f3");
     syncFrames();
+    syncHeroVideo();
   }
   function toggleTheme() {
     var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

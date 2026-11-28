@@ -29,11 +29,16 @@ window.SITE = {
     tags: ["MATLAB", "Simulink", "Python", "Arduino / C++", "SolidWorks", "Fusion 360", "3D printing"],
 
     /* Background video behind the top section. It plays muted on a loop and
-       fades out at its edges into the page. "videoSmall" is used on phones.
-       Set video: "" to switch the background off. */
+       fades out at its edges into the page. "videoSmall" is used on phones,
+       "poster" is the still shown while it loads.
+       The "Light" ones are used in light mode instead; leave videoLight: ""
+       to use the dark video in both modes. Set video: "" to switch it off. */
     video: "assets/video/hero-rocket.mp4",
     videoSmall: "assets/video/hero-rocket-960.mp4",
     poster: "assets/video/hero-rocket-poster.jpg",
+    videoLight: "assets/video/hero-rocket-light.mp4",
+    videoLightSmall: "assets/video/hero-rocket-light-960.mp4",
+    posterLight: "assets/video/hero-rocket-light-poster.jpg",
   },
 
   /* ---------- Home page: flight profile section ----------

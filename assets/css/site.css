@@ -182,14 +182,23 @@ main.entering { opacity: 0; transform: translateY(20px); transition: none; }
 main:focus { outline: none; }
 
 /* ---------- home hero ---------- */
-/* The video hero is always "night": in the light theme it becomes a dark
-   band that fades softly into the page. */
+/* The video hero is "night" (dark colours) in dark mode. In light mode it
+   switches to the light video and light colours ("has-light"); without a light
+   video it stays a dark band that fades softly into the page. */
 :root { --page: var(--bg); }
 .night {
   --bg: #0b0c0e; --surface: #131417; --surface-2: #191a1e; --line: #222428; --line-2: #3a3c42;
   --text: #f1f1f2; --text-2: #c3c5ca; --muted: #9a9ca3; --accent: #ff7a2f; --accent-2: #ff9a5e; --accent-ink: #1a0b02;
   --accent-soft: rgba(255, 122, 47, 0.12);
+  /* veil: the colour behind the words; glass: the see-through buttons and tags */
+  --veil: 11, 12, 14; --glass: 19, 20, 23; --edge: 255, 255, 255; --shade: 0, 0, 0;
   color: var(--text); position: relative; isolation: isolate;
+}
+[data-theme="light"] .night.has-light {
+  --bg: #f7f6f3; --surface: #ffffff; --surface-2: #f2f1ed; --line: #e4e2dc; --line-2: #d2cfc7;
+  --text: #141518; --text-2: #3d4047; --muted: #6b6e75; --accent: #c2410c; --accent-2: #9a3412; --accent-ink: #ffffff;
+  --accent-soft: rgba(194, 65, 12, 0.08);
+  --veil: 247, 246, 243; --glass: 255, 255, 255; --edge: 20, 21, 24; --shade: 255, 255, 255;
 }
 
 /* video hero: full screen, centred, video masked inward so its edges melt into the page */
@@ -198,7 +207,7 @@ main:focus { outline: none; }
 .vhero + section { position: relative; z-index: 1; }
 /* Light theme: a dark ground behind the video that fades in under the header
    and fades out over a long, eased run below the hero, so there is no hard line. */
-[data-theme="light"] .vhero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -220px; z-index: -2; pointer-events: none; background: #0b0c0e;
+[data-theme="light"] .vhero:not(.has-light)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -220px; z-index: -2; pointer-events: none; background: #0b0c0e;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 40px, rgba(0,0,0,.75) 90px, #000 150px, #000 calc(100% - 520px),
     rgba(0,0,0,.97) calc(100% - 468px), rgba(0,0,0,.9) calc(100% - 416px), rgba(0,0,0,.8) calc(100% - 364px), rgba(0,0,0,.67) calc(100% - 312px), rgba(0,0,0,.53) calc(100% - 260px),
     rgba(0,0,0,.39) calc(100% - 208px), rgba(0,0,0,.26) calc(100% - 156px), rgba(0,0,0,.14) calc(100% - 104px), rgba(0,0,0,.05) calc(100% - 52px), rgba(0,0,0,0) 100%);
@@ -214,21 +223,26 @@ main:focus { outline: none; }
           mask-composite: intersect; }
 .vhero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%;
   opacity: 0; transform: scale(1.05); transition: opacity 1.6s var(--ease), transform 2.6s var(--ease); }
-.video-on .vhero-video { opacity: 0.9; transform: none; }
-/* a soft darkening behind the words so they read over the bright sun and Earth */
+/* only the current theme's video shows; switching theme cross-fades them, and
+   during the theme's circular wipe the swap is instant so the wipe reveals it */
+.vhero-video.active.ready { opacity: 0.9; transform: none; }
+[data-theme="light"] .vhero-video.active.ready { opacity: 1; }
+.vhero-video:not(.active) { transition: opacity 0.7s var(--ease); }
+.theme-swap .vhero-video { transition: none; }
+/* a soft veil behind the words so they read over the bright parts of the video */
 .vhero-scrim { position: absolute; inset: 0;
-  background: radial-gradient(ellipse 46% 42% at 50% 50%, rgba(11, 12, 14, .6), transparent 100%),
-              linear-gradient(to bottom, rgba(11, 12, 14, .3), transparent 30%); }
+  background: radial-gradient(ellipse 46% 42% at 50% 50%, rgba(var(--veil), .6), transparent 100%),
+              linear-gradient(to bottom, rgba(var(--veil), .3), transparent 30%); }
 .vhero-copy { display: flex; flex-direction: column; align-items: center; }
-.vhero .eyebrow { color: var(--text-2); padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(11, 12, 14, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13.5px; margin-bottom: 26px; }
-.vhero h1 { max-width: 15ch; font-size: clamp(42px, 6.4vw, 84px); text-shadow: 0 2px 30px rgba(0, 0, 0, .4); }
-.vhero .lede { max-width: 600px; margin-left: auto; margin-right: auto; color: var(--text-2); text-shadow: 0 1px 16px rgba(0, 0, 0, .6); }
+.vhero .eyebrow { color: var(--text-2); padding: 6px 14px; border: 1px solid rgba(var(--edge), .14); border-radius: 999px; background: rgba(var(--veil), .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 13.5px; margin-bottom: 26px; }
+.vhero h1 { max-width: 15ch; font-size: clamp(42px, 6.4vw, 84px); text-shadow: 0 2px 30px rgba(var(--shade), .4); }
+.vhero .lede { max-width: 600px; margin-left: auto; margin-right: auto; color: var(--text-2); text-shadow: 0 1px 16px rgba(var(--shade), .6); }
 .vhero .hero-links, .vhero .tags { justify-content: center; }
 .vhero .hero-links { margin-top: 36px; }
 .vhero .tags { max-width: 640px; margin-top: 32px; }
-.vhero .tags li { background: rgba(11, 12, 14, .5); border-color: rgba(255, 255, 255, .1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.vhero .btn:not(.primary) { background: rgba(19, 20, 23, .55); border-color: rgba(255, 255, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.vhero .btn:not(.primary):hover { border-color: rgba(255, 255, 255, .4); }
+.vhero .tags li { background: rgba(var(--veil), .5); border-color: rgba(var(--edge), .1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.vhero .btn:not(.primary) { background: rgba(var(--glass), .55); border-color: rgba(var(--edge), .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.vhero .btn:not(.primary):hover { border-color: rgba(var(--edge), .4); }
 
 /* flight profile (graph + readout) */
 .profile-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr); gap: clamp(28px, 5vw, 80px); align-items: center; padding: clamp(20px, 3vw, 40px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -608,7 +622,7 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
-  .vhero-video { opacity: .9; transform: none; }
+  .vhero-video.active { opacity: .9; transform: none; }
   .traj .ascent { stroke-dashoffset: 0; }
 }
 @media print {

@@ -24,7 +24,7 @@ The site is organised by **university year**: Foundation year, then Years 1 to 4
 |---|---|
 | Your name, email, LinkedIn, GitHub, CV link | `content/site.js` (top) |
 | Home page intro text and tags | `content/site.js` → `hero` |
-| Home page background video | `content/site.js` → `hero.video`, `hero.videoSmall`, `hero.poster` (files in `assets/video/`) |
+| Home page background video | `content/site.js` → `hero.video`, `hero.videoSmall`, `hero.poster`; the light-mode video is `hero.videoLight`, `hero.videoLightSmall`, `hero.posterLight` (files in `assets/video/`) |
 | Heading and line above the flight-profile graph | `content/site.js` → `profile` |
 | Home page flight-profile graph (and any extra readout numbers) | The current year's file → `home` (Foundation: `content/years/foundation.js`) |
 | Intros for the Years and Projects pages | `content/site.js` → `yearsIntro`, `projectsIntro` |
@@ -192,7 +192,8 @@ They belong to the current year: edit `home` in that year's file (see A2, "Home 
 ### Change the home page video
 1. Export a short, silent MP4 (H.264, about 10–20 s, 1600 px wide, under about 3 MB).
 2. Put it in `assets/video/` and set `hero.video` in `content/site.js` to its path. Optionally add a 960 px wide copy as `hero.videoSmall` for phones, and a still as `hero.poster` (shown while the video loads).
-3. To remove the video, set `video: ""`.
+3. For light mode, do the same with `hero.videoLight` (and optionally `videoLightSmall`, `posterLight`). Leave `videoLight: ""` to use the dark video in both modes.
+4. To remove the video, set `video: ""`.
 
 The video is faded out at its edges so it melts into the page; the strength of that fade is the `mask-image` on `.vhero-media` in `assets/css/site.css`.
 
